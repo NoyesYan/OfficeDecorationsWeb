@@ -2,6 +2,36 @@
 办公室好物网站
 # DeskStyle —— 办公桌布置推荐 & AI 优化平台
 
+## 运行快速开始（MVP）
+
+仓库现在包含两个最小可运行的服务，方便按照 README 中的技术方案直接验证接口链路：
+
+- `desk-api`：Node.js + Express 的业务 API，内置种子数据，覆盖用户注册/登录、内容流、AI 任务创建与查询、商品管理等接口。
+- `desk-ai`：FastAPI 编写的 AI Mock 服务，提供 `/optimize` 接口返回结构化的优化建议与商品推荐。
+
+### 启动 desk-api
+
+1. 安装依赖：`cd desk-api && npm install`
+2. 运行服务：`npm start`
+3. 健康检查：`curl http://localhost:3001/health`
+
+主要接口（详见 `desk-api/docs/openapi.yaml`）：
+- `POST /api/users/register`、`POST /api/users/login`、`GET /api/users/me`
+- `GET /api/posts`、`GET /api/posts/{id}`、`POST /api/posts`、`POST /api/posts/{id}/like|favorite`
+- `POST /api/desk-optimize`（创建 AI 任务，返回 job_id）
+- `GET /api/desk-optimize/{job_id}`（查询 AI 任务状态/结果）
+- `GET /api/products`、`GET /api/products/{id}`、`POST /api/admin/products`
+
+种子用户：`admin@example.com / Admin123!`（admin 权限，便于创建商品）。
+
+### 启动 desk-ai（可选 Mock 服务）
+
+1. 安装依赖：`pip install -r desk-ai/requirements.txt`
+2. 运行服务：`uvicorn main:app --reload --port 8000`
+3. 健康检查：`curl http://localhost:8000/health`
+
+默认 `/optimize` 会根据请求体返回示例化的优化建议与商品清单，可替换为真实模型逻辑。
+
 本项目是一个专注于 **办公桌/桌面布置** 的垂直网站，包含：
 
 1. 类似「小红书」的桌面布置内容推荐流（图文/视频 + 商品清单 + 点赞收藏）。
