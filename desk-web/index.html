@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeskStyle 前端预览</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <p class="badge">预览版 · 与 desk-api 对接</p>
+        <h1>DeskStyle 办公桌布置推荐</h1>
+        <p class="subtitle">
+          登录种子账号，直接体验内容流、商品清单和 AI 桌面优化流程。
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#login">登录体验</a>
+          <a class="btn ghost" href="#ai">试试 AI 优化</a>
+        </div>
+        <p class="hint">API 默认运行在 http://localhost:3001，可在代码顶部修改。</p>
+      </div>
+      <div class="hero-card">
+        <p class="card-title">快速开始</p>
+        <ol>
+          <li>在另一个终端运行 <code>npm start</code> （desk-api 端口 3001）。</li>
+          <li>在 <code>desk-web</code> 目录执行 <code>python -m http.server 3000</code>。</li>
+          <li>打开 <code>http://localhost:3000</code>，用 <strong>admin@example.com / Admin123!</strong> 登录。</li>
+        </ol>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" id="login">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">账户</p>
+            <h2>登录并保存 Token</h2>
+            <p class="description">默认使用 README 中的种子用户，可替换为自己注册的账号。</p>
+          </div>
+          <button class="btn ghost" id="logout-btn" type="button">清除 Token</button>
+        </div>
+        <form class="grid" id="login-form">
+          <label class="field">
+            <span>邮箱</span>
+            <input id="email" name="email" type="email" value="admin@example.com" required />
+          </label>
+          <label class="field">
+            <span>密码</span>
+            <input id="password" name="password" type="password" value="Admin123!" required />
+          </label>
+          <div class="actions">
+            <button class="btn primary" type="submit">登录</button>
+            <span class="status" id="login-status">未登录</span>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="posts">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">内容流</p>
+            <h2>桌面灵感</h2>
+            <p class="description">展示 desk-api 内置的 posts，登录后可以点赞 / 收藏。</p>
+          </div>
+          <button class="btn ghost" type="button" id="refresh-posts">刷新</button>
+        </div>
+        <div class="card-grid" id="post-list"></div>
+      </section>
+
+      <section class="panel" id="products">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">导购</p>
+            <h2>推荐商品</h2>
+            <p class="description">来自 desk-api 的商品种子，可用于 AI 结果的搭配演示。</p>
+          </div>
+          <button class="btn ghost" type="button" id="refresh-products">刷新</button>
+        </div>
+        <div class="card-grid" id="product-list"></div>
+      </section>
+
+      <section class="panel" id="ai">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">AI 优化</p>
+            <h2>创建桌面优化任务</h2>
+            <p class="description">调用 <code>/api/desk-optimize</code>，自动轮询并展示返回的布局建议与商品列表。</p>
+          </div>
+          <button class="btn ghost" type="button" id="run-ai">提交任务</button>
+        </div>
+        <form class="grid" id="ai-form">
+          <label class="field">
+            <span>偏好风格</span>
+            <select id="desired_style" name="desired_style">
+              <option value="minimal">极简</option>
+              <option value="wood">原木</option>
+              <option value="cyber">赛博</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>预算下限</span>
+            <input id="budget_min" name="budget_min" type="number" value="500" min="0" />
+          </label>
+          <label class="field">
+            <span>预算上限</span>
+            <input id="budget_max" name="budget_max" type="number" value="3000" min="0" />
+          </label>
+          <label class="field checkbox">
+            <input id="keep_devices" name="keep_existing_devices" type="checkbox" checked />
+            <span>保留现有设备</span>
+          </label>
+          <div class="actions">
+            <button class="btn primary" type="submit">创建任务</button>
+            <span class="status" id="ai-status">等待提交</span>
+          </div>
+        </form>
+        <div class="result" id="ai-result"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>DeskStyle 预览 · 前端纯静态页面，调用本仓库的 Express API。</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -2,6 +2,92 @@
 办公室好物网站
 # DeskStyle —— 办公桌布置推荐 & AI 优化平台
 
+## 运行快速开始（MVP）
+
+仓库现在包含两个最小可运行的服务，方便按照 README 中的技术方案直接验证接口链路：
+
+- `desk-api`：Node.js + Express 的业务 API，内置种子数据，覆盖用户注册/登录、内容流、AI 任务创建与查询、商品管理等接口。
+- `desk-ai`：FastAPI 编写的 AI Mock 服务，提供 `/optimize` 接口返回结构化的优化建议与商品推荐。
+- `desk-web`：纯静态前端示例页，直接调用 `desk-api`，体验登录、内容流、商品列表与 AI 优化流程。
+
+### 启动 desk-api
+
+> 依赖：Node.js 18+，`npm` 可访问公共 registry。
+
+1. 安装依赖：
+   ```bash
+   cd desk-api
+   npm install
+   ```
+2. 启动服务（默认端口 3001）：
+   ```bash
+   npm start
+   ```
+3. 健康检查：`curl http://localhost:3001/health`
+4. 验证种子数据（示例）：
+   ```bash
+   # 登录并获取 token
+   curl -X POST http://localhost:3001/api/users/login \
+     -H 'Content-Type: application/json' \
+     -d '{"email":"admin@example.com","password":"Admin123!"}'
+   
+   # 拉取推荐流
+   curl http://localhost:3001/api/posts
+   ```
+
+主要接口（详见 `desk-api/docs/openapi.yaml`）：
+- `POST /api/users/register`、`POST /api/users/login`、`GET /api/users/me`
+- `GET /api/posts`、`GET /api/posts/{id}`、`POST /api/posts`、`POST /api/posts/{id}/like|favorite`
+- `POST /api/desk-optimize`（创建 AI 任务，返回 job_id）
+- `GET /api/desk-optimize/{job_id}`（查询 AI 任务状态/结果）
+- `GET /api/products`、`GET /api/products/{id}`、`POST /api/admin/products`
+
+种子用户：`admin@example.com / Admin123!`（admin 权限，便于创建商品）。
+
+### 启动 desk-ai（可选 Mock 服务）
+
+> 依赖：Python 3.10+，建议使用虚拟环境（`python -m venv .venv && source .venv/bin/activate`）。
+
+1. 安装依赖：
+   ```bash
+   cd desk-ai
+   pip install -r requirements.txt
+   ```
+2. 运行服务（默认端口 8000）：
+   ```bash
+   uvicorn main:app --reload --port 8000
+   ```
+3. 健康检查：`curl http://localhost:8000/health`
+4. 联调示例：在 `desk-api` 跑起来后，创建 AI 任务 → 查询任务状态：
+   ```bash
+   # 创建任务
+   curl -X POST http://localhost:3001/api/desk-optimize \
+     -H 'Content-Type: application/json' \
+     -d '{"desired_style":"minimal","budget_min":500,"budget_max":2000}'
+   # 假设返回 {"job_id":"<id>"}
+   curl http://localhost:3001/api/desk-optimize/<id>
+   ```
+
+默认 `/optimize` 会根据请求体返回示例化的优化建议与商品清单，可替换为真实模型逻辑。
+
+### 启动 desk-web（前端静态页）
+
+> 依赖：有 Python 环境即可，使用内置 `http.server` 启动静态服务；也可用任意本地静态服务器。
+
+1. 确保 `desk-api` 已运行在 `http://localhost:3001`。
+2. 启动静态服务（默认端口 3000，可自定）：
+   ```bash
+   cd desk-web
+   python -m http.server 3000
+   ```
+3. 打开浏览器访问 `http://localhost:3000`：
+   - 用 `admin@example.com / Admin123!` 登录，页面会保存 Token。
+   - 「桌面灵感」区展示 posts，可点赞/收藏。
+   - 「推荐商品」区展示商品种子。
+   - 「AI 优化」区创建任务并自动轮询结果，显示摘要、布局建议与商品推荐。
+
+如需与非本地 API 对接，可在 `desk-web/app.js` 顶部修改 `API_BASE`。
+
 本项目是一个专注于 **办公桌/桌面布置** 的垂直网站，包含：
 
 1. 类似「小红书」的桌面布置内容推荐流（图文/视频 + 商品清单 + 点赞收藏）。
